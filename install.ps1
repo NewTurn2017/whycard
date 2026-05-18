@@ -1,18 +1,18 @@
-# deep-teach installer (Windows PowerShell 5.1+ / PowerShell 7+)
+# whycard installer (Windows PowerShell 5.1+ / PowerShell 7+)
 #
 # Usage:
-#   irm https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.ps1 | iex
 #
 # Env overrides:
-#   $env:DEEP_TEACH_BRANCH         = 'main'
-#   $env:DEEP_TEACH_DIR            = 'C:\path\to\dest'   # force single target
-#   $env:DEEP_TEACH_NO_CLIPBOARD   = '1'
-#   $env:DEEP_TEACH_DRY_RUN        = '1'
+#   $env:WHYCARD_BRANCH         = 'main'
+#   $env:WHYCARD_DIR            = 'C:\path\to\dest'   # force single target
+#   $env:WHYCARD_NO_CLIPBOARD   = '1'
+#   $env:WHYCARD_DRY_RUN        = '1'
 
 $ErrorActionPreference = 'Stop'
 
-$Repo   = 'NewTurn2017/deep-teach'
-$Branch = if ($env:DEEP_TEACH_BRANCH) { $env:DEEP_TEACH_BRANCH } else { 'main' }
+$Repo   = 'NewTurn2017/whycard'
+$Branch = if ($env:WHYCARD_BRANCH) { $env:WHYCARD_BRANCH } else { 'main' }
 
 # ---- pretty print ---------------------------------------------------------
 function Write-Hdr  ($m) { Write-Host ""; Write-Host $m -ForegroundColor White }
@@ -22,13 +22,13 @@ function Write-Warn ($m) { Write-Host "! " -NoNewline -ForegroundColor Yellow; W
 function Write-Err  ($m) { Write-Host "✗ " -NoNewline -ForegroundColor Red;    Write-Host $m }
 
 Write-Host ""
-Write-Host "deep-teach" -ForegroundColor Cyan -NoNewline
+Write-Host "whycard" -ForegroundColor Cyan -NoNewline
 Write-Host "  — 가르치는 AI 코딩 도우미"
 Write-Host "https://github.com/$Repo" -ForegroundColor DarkGray
 Write-Host ""
 
 # ---- download -------------------------------------------------------------
-$Tmp     = Join-Path $env:TEMP "deep-teach-install-$(Get-Random)"
+$Tmp     = Join-Path $env:TEMP "whycard-install-$(Get-Random)"
 $Archive = "$Tmp.zip"
 $Url     = "https://codeload.github.com/$Repo/zip/refs/heads/$Branch"
 
@@ -56,17 +56,17 @@ function Add-Target ($label, $path) {
   $Targets.Add([pscustomobject]@{ Label = $label; Path = $path }) | Out-Null
 }
 
-if ($env:DEEP_TEACH_DIR) {
-  Add-Target 'Custom ($env:DEEP_TEACH_DIR)' $env:DEEP_TEACH_DIR
+if ($env:WHYCARD_DIR) {
+  Add-Target 'Custom ($env:WHYCARD_DIR)' $env:WHYCARD_DIR
 } else {
   $ClaudeRoot = Join-Path $env:USERPROFILE '.claude'
   $CodexRoot  = Join-Path $env:USERPROFILE '.codex'
 
   if (Test-Path $ClaudeRoot) {
-    Add-Target 'Claude Code (CLI)' (Join-Path $ClaudeRoot 'skills\deep-teach')
+    Add-Target 'Claude Code (CLI)' (Join-Path $ClaudeRoot 'skills\whycard')
   }
   if (Test-Path $CodexRoot) {
-    Add-Target 'Codex CLI' (Join-Path $CodexRoot 'skills\deep-teach')
+    Add-Target 'Codex CLI' (Join-Path $CodexRoot 'skills\whycard')
   }
 
   $ClaudeDesktop = Join-Path $env:APPDATA 'Claude'
@@ -77,7 +77,7 @@ if ($env:DEEP_TEACH_DIR) {
 
 if ($Targets.Count -eq 0 -and $DesktopHints.Count -eq 0) {
   Write-Warn 'Claude Code, Codex CLI, Claude/ChatGPT Desktop 어느 것도 감지하지 못했어요.'
-  Write-Warn 'README의 Manual install 섹션 참고 또는 $env:DEEP_TEACH_DIR 로 강제 지정 가능합니다.'
+  Write-Warn 'README의 Manual install 섹션 참고 또는 $env:WHYCARD_DIR 로 강제 지정 가능합니다.'
   exit 2
 }
 
@@ -90,7 +90,7 @@ foreach ($h in $DesktopHints) {
   Write-Host ("  {0,-20}  →  수동 안내 (자동 폴더 없음)" -f $h) -ForegroundColor Yellow
 }
 
-if ($env:DEEP_TEACH_DRY_RUN) {
+if ($env:WHYCARD_DRY_RUN) {
   Write-Warn 'DRY RUN: 실제로 복사하지 않았습니다.'
   exit 0
 }
@@ -132,7 +132,7 @@ SKILL.md 본문을 Project / Custom Instructions에 붙여넣어야 동작해요
      $Src\SKILL.md
 "@ -ForegroundColor DarkGray
 
-  if (-not $env:DEEP_TEACH_NO_CLIPBOARD) {
+  if (-not $env:WHYCARD_NO_CLIPBOARD) {
     try {
       Get-Content (Join-Path $Src 'SKILL.md') -Raw | Set-Clipboard
       Write-Ok 'SKILL.md 본문을 클립보드에 복사했습니다. 그대로 붙여넣으세요.'
@@ -146,9 +146,10 @@ SKILL.md 본문을 Project / Custom Instructions에 붙여넣어야 동작해요
 Write-Hdr '다음 단계'
 Write-Host '  1. Claude Code / Codex CLI를 새 세션으로 다시 켜면 스킬이 자동 인식됩니다.'
 Write-Host '  2. 켜고 끄는 명령: '         -NoNewline
-Write-Host "'딥티치 켜줘'" -ForegroundColor Cyan -NoNewline
+Write-Host "'와이카드 켜줘'" -ForegroundColor Cyan -NoNewline
 Write-Host ' / '                              -NoNewline
-Write-Host "'딥티치 꺼줘'" -ForegroundColor Cyan
+Write-Host "'와이카드 꺼줘'" -ForegroundColor Cyan -NoNewline
+Write-Host '  (구 ''딥티치''도 별칭)' -ForegroundColor DarkGray
 Write-Host '  3. 강도 조절: '                 -NoNewline
 Write-Host "'압축 모드'"   -ForegroundColor Cyan -NoNewline
 Write-Host ' (Mini만) / '                     -NoNewline

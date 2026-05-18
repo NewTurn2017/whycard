@@ -1,10 +1,10 @@
-# 【스킬 공유】AI를 「대신 해주는 도구」가 아닌 「가르치는 선생님」으로 — deep-teach 한글판
+# 【스킬 공유】AI를 「대신 해주는 도구」가 아닌 「가르치는 선생님」으로 — whycard 한글판
 
 ---
 
 ## 1. 스킬 소개
 
-**deep-teach**는 상시 자동 트리거되는 AI 코딩 보조 프로토콜입니다. **모든 코딩 작업이 끝날 때마다 전문가 깊이의 Teaching Card를 자동 출력**해서 "썼다 → 왜 골랐다 → 어떻게 동작한다 → 다른 선택지는 → 왜 이게 더 낫다 → 다른 곳에 어떻게 응용하나"의 완전한 인지 사슬을 만듭니다.
+**whycard**는 상시 자동 트리거되는 AI 코딩 보조 프로토콜입니다. **모든 코딩 작업이 끝날 때마다 전문가 깊이의 Teaching Card를 자동 출력**해서 "썼다 → 왜 골랐다 → 어떻게 동작한다 → 다른 선택지는 → 왜 이게 더 낫다 → 다른 곳에 어떻게 응용하나"의 완전한 인지 사슬을 만듭니다.
 
 AI로 코드 짜면서도 **"프로젝트는 끝났는데 정작 나는 뭘 배웠지?"** 라는 허무함이 자주 드는 분들 — 특히 비전공자, 전공 전환자, 주니어 개발자에게 맞습니다.
 
@@ -76,7 +76,7 @@ SKILL.md는 5모듈 약 500줄 프롬프트로 구성:
 - **M2 출력 프로토콜**: 3종 카드 마크다운 템플릿
   - **한국어 자료 우선 배치** 룰 명문화
 - **M3 트리거 규칙**: 8종 트리거 + 3개 머지 규칙 + 세션 토글 7종
-  - "딥티치 꺼줘/켜줘", "압축 모드", "Enhanced 강제" 등 한국어 세션 제어
+  - "와이카드 꺼줘/켜줘"(구 "딥티치"도 별칭), "압축 모드", "Enhanced 강제" 등 한국어 세션 제어
 - **M4 품질 기준**: 섹션별 체크리스트 + 한국 개발자 톤 가이드 + 정보 밀도 규약
 - **M5 Few-Shot**: 3개 고품질 예시 (출력 품질 최저선)
 
@@ -111,7 +111,7 @@ SKILL.md는 5모듈 약 500줄 프롬프트로 구성:
 Claude Code 사용 시:
 
 ```bash
-git clone https://github.com/NewTurn2017/deep-teach.git ~/.claude/skills/deep-teach
+git clone https://github.com/NewTurn2017/whycard.git ~/.claude/skills/whycard
 ```
 
 다른 AI 도구(Cursor, Continue 등):
@@ -160,8 +160,8 @@ AI: [코드 작성 완료]
 | 상황 | 명령 |
 |------|------|
 | 이번 단계만 카드 빼고 빠르게 | "설명 빼고", "스킵" |
-| 세션 동안 꺼두기 | "딥티치 꺼줘" |
-| 다시 켜기 | "딥티치 켜줘" |
+| 세션 동안 꺼두기 | "와이카드 꺼줘" *(별칭 "딥티치 꺼줘")* |
+| 다시 켜기 | "와이카드 켜줘" *(별칭 "딥티치 켜줘")* |
 | 짧게 가고 싶을 때 | "Mini 카드만" |
 | 깊게 가고 싶을 때 | "Enhanced로 자세히" |
 
@@ -182,7 +182,7 @@ AI: 네, npm init && npm install express cors dotenv 실행했어요.
        cors는 뭐 하는지, dotenv와 .env 관계가 뭔지 모름)
 ```
 
-**사용 후 (deep-teach 모드):**
+**사용 후 (whycard 모드):**
 
 ```
 당신: Node.js 백엔드 초기화해줘
@@ -246,13 +246,13 @@ next()가 다음 미들웨어로 제어권을 넘김. next()를 안 부르면
 
 ## 6. 링크
 
-- **GitHub 레포**: https://github.com/NewTurn2017/deep-teach
-- **핵심 파일**: [SKILL.md](https://github.com/NewTurn2017/deep-teach/blob/main/SKILL.md) (~500줄 완전 프롬프트 프로토콜)
+- **GitHub 레포**: https://github.com/NewTurn2017/whycard
+- **핵심 파일**: [SKILL.md](https://github.com/NewTurn2017/whycard/blob/main/SKILL.md) (~500줄 완전 프롬프트 프로토콜)
 - **Few-Shot 예시**:
-  - [예시 1: 의존성 설치 — Express 초기화](https://github.com/NewTurn2017/deep-teach/blob/main/examples/example-01-dependency.md)
-  - [예시 2: 코드 작성 — React Hook](https://github.com/NewTurn2017/deep-teach/blob/main/examples/example-02-code-write.md)
-  - [예시 3: 아키텍처 결정 — PostgreSQL 선택](https://github.com/NewTurn2017/deep-teach/blob/main/examples/example-03-architecture.md)
-- **설계 문서**: [design-doc.md](https://github.com/NewTurn2017/deep-teach/blob/main/design-doc.md)
+  - [예시 1: 의존성 설치 — Express 초기화](https://github.com/NewTurn2017/whycard/blob/main/examples/example-01-dependency.md)
+  - [예시 2: 코드 작성 — React Hook](https://github.com/NewTurn2017/whycard/blob/main/examples/example-02-code-write.md)
+  - [예시 3: 아키텍처 결정 — PostgreSQL 선택](https://github.com/NewTurn2017/whycard/blob/main/examples/example-03-architecture.md)
+- **설계 문서**: [design-doc.md](https://github.com/NewTurn2017/whycard/blob/main/design-doc.md)
 
 ---
 
@@ -264,7 +264,7 @@ next()가 다음 미들웨어로 제어권을 넘김. next()를 안 부르면
 
 ### AI 활용에 대한 새 생각
 
-지금 대다수가 AI를 쓰는 방식은 "요구사항 입력 → 결과 받기 → 복붙". 이건 본질적으로 AI를 **외주 공장**으로 쓰는 것. 그런데 AI의 더 큰 가치는 **선생님**으로 쓰는 데 있습니다 — 코드를 대신 짜는 게 아니라, 코드 짜는 과정에서 사고를 가르치는 것. deep-teach가 그 실천입니다. **매 AI 보조 작업이 하나의 미니 기술 수업이 되게.**
+지금 대다수가 AI를 쓰는 방식은 "요구사항 입력 → 결과 받기 → 복붙". 이건 본질적으로 AI를 **외주 공장**으로 쓰는 것. 그런데 AI의 더 큰 가치는 **선생님**으로 쓰는 데 있습니다 — 코드를 대신 짜는 게 아니라, 코드 짜는 과정에서 사고를 가르치는 것. whycard가 그 실천입니다. **매 AI 보조 작업이 하나의 미니 기술 수업이 되게.**
 
 ### 가장 만족스러운 점
 

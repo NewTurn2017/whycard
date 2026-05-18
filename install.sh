@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# deep-teach installer (macOS / Linux / WSL)
+# whycard installer (macOS / Linux / WSL)
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.sh | bash
 #
 # Env overrides:
-#   DEEP_TEACH_BRANCH=main           # which branch/tag to install
-#   DEEP_TEACH_DIR=$HOME/.claude/... # force install location (single target)
-#   DEEP_TEACH_NO_CLIPBOARD=1        # skip copying SKILL.md to clipboard
-#   DEEP_TEACH_DRY_RUN=1             # show what would happen, don't write
+#   WHYCARD_BRANCH=main           # which branch/tag to install
+#   WHYCARD_DIR=$HOME/.claude/... # force install location (single target)
+#   WHYCARD_NO_CLIPBOARD=1        # skip copying SKILL.md to clipboard
+#   WHYCARD_DRY_RUN=1             # show what would happen, don't write
 
 set -euo pipefail
 
-REPO="NewTurn2017/deep-teach"
-BRANCH="${DEEP_TEACH_BRANCH:-main}"
+REPO="NewTurn2017/whycard"
+BRANCH="${WHYCARD_BRANCH:-main}"
 
 # ---- colors ----------------------------------------------------------------
 if [ -t 1 ] && command -v tput >/dev/null 2>&1 && [ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]; then
@@ -34,7 +34,7 @@ hdr()  { printf "\n%s%s%s\n" "$BOLD" "$*" "$RESET"; }
 # ---- banner ----------------------------------------------------------------
 cat <<BANNER
 
-${BOLD}${CYAN}deep-teach${RESET}  ${DIM}— 가르치는 AI 코딩 도우미${RESET}
+${BOLD}${CYAN}whycard${RESET}  ${DIM}— 가르치는 AI 코딩 도우미${RESET}
 ${DIM}https://github.com/${REPO}${RESET}
 
 BANNER
@@ -48,7 +48,7 @@ need tar
 need mktemp
 
 # ---- download --------------------------------------------------------------
-TMP="$(mktemp -d 2>/dev/null || mktemp -d -t deep-teach)"
+TMP="$(mktemp -d 2>/dev/null || mktemp -d -t whycard)"
 trap 'rm -rf "$TMP"' EXIT
 
 ARCHIVE_URL="https://codeload.github.com/${REPO}/tar.gz/refs/heads/${BRANCH}"
@@ -75,16 +75,16 @@ add_target() {
   LABELS+=("$label")
 }
 
-if [ -n "${DEEP_TEACH_DIR:-}" ]; then
-  add_target "Custom (\$DEEP_TEACH_DIR)" "$DEEP_TEACH_DIR"
+if [ -n "${WHYCARD_DIR:-}" ]; then
+  add_target "Custom (\$WHYCARD_DIR)" "$WHYCARD_DIR"
 else
   # Claude Code (CLI)
   if [ -d "$HOME/.claude" ]; then
-    add_target "Claude Code (CLI)" "$HOME/.claude/skills/deep-teach"
+    add_target "Claude Code (CLI)" "$HOME/.claude/skills/whycard"
   fi
   # Codex CLI
   if [ -d "$HOME/.codex" ]; then
-    add_target "Codex CLI" "$HOME/.codex/skills/deep-teach"
+    add_target "Codex CLI" "$HOME/.codex/skills/whycard"
   fi
 
   # Desktop apps — no native skills folder, just hint
@@ -108,7 +108,7 @@ fi
 if [ "${#TARGETS[@]}" -eq 0 ] && [ "${#DESKTOP_HINTS[@]}" -eq 0 ]; then
   warn "Claude Code, Codex CLI, Claude/ChatGPT Desktop 어느 것도 감지하지 못했어요."
   warn "수동 설치하시려면 README의 'Manual install' 섹션을 보세요."
-  warn "또는 DEEP_TEACH_DIR=/path/to/dest 로 강제 지정 가능합니다."
+  warn "또는 WHYCARD_DIR=/path/to/dest 로 강제 지정 가능합니다."
   exit 2
 fi
 
@@ -125,7 +125,7 @@ if [ "${#DESKTOP_HINTS[@]}" -gt 0 ]; then
   done
 fi
 
-if [ -n "${DEEP_TEACH_DRY_RUN:-}" ]; then
+if [ -n "${WHYCARD_DRY_RUN:-}" ]; then
   warn "DRY RUN: 실제로 복사하지 않았습니다."
   exit 0
 fi
@@ -164,7 +164,7 @@ SKILL.md 본문을 Project / Custom Instructions에 붙여넣어야 동작해요
      ${BOLD}${SRC}/SKILL.md${RESET}
 EOF
 
-  if [ -z "${DEEP_TEACH_NO_CLIPBOARD:-}" ]; then
+  if [ -z "${WHYCARD_NO_CLIPBOARD:-}" ]; then
     if command -v pbcopy >/dev/null 2>&1; then
       pbcopy < "$SRC/SKILL.md" && ok "SKILL.md 본문을 클립보드에 복사했습니다. 그대로 붙여넣으세요."
     elif command -v wl-copy >/dev/null 2>&1; then
@@ -180,7 +180,7 @@ fi
 # ---- next steps ------------------------------------------------------------
 hdr "다음 단계"
 say "  ${GREEN}1.${RESET} Claude Code / Codex CLI를 새 세션으로 다시 켜면 스킬이 자동 인식됩니다."
-say "  ${GREEN}2.${RESET} 켜고 끄는 명령: ${CYAN}'딥티치 켜줘'${RESET} / ${CYAN}'딥티치 꺼줘'${RESET}"
+say "  ${GREEN}2.${RESET} 켜고 끄는 명령: ${CYAN}'와이카드 켜줘'${RESET} / ${CYAN}'와이카드 꺼줘'${RESET}  ${DIM}(구 '딥티치'도 별칭)${RESET}"
 say "  ${GREEN}3.${RESET} 강도 조절: ${CYAN}'압축 모드'${RESET} (Mini만) / ${CYAN}'Enhanced로 자세히'${RESET}"
 say ""
 say "${DIM}문서: https://github.com/${REPO}${RESET}"

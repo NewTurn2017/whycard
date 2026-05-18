@@ -1,6 +1,6 @@
 {
-  "skill_name": "deep-teach",
-  "description": "deep-teach 2.0 (한글판) 출력 품질·트리거 신뢰성·세션 제어를 검증하는 평가 세트. 각 케이스는 6섹션 구조, 환각 가드, 한국어 자료 우선 배치, 머지 규칙 적용 여부, off/Mini 토글을 본다.",
+  "skill_name": "whycard",
+  "description": "whycard 2.0 (한글판) 출력 품질·트리거 신뢰성·세션 제어를 검증하는 평가 세트. 각 케이스는 6섹션 구조, 환각 가드, 한국어 자료 우선 배치, 머지 규칙 적용 여부, off/Mini 토글을 본다.",
   "evals": [
     {
       "id": 1,
@@ -39,9 +39,16 @@
     },
     {
       "id": 6,
-      "name": "session-off-toggle-respect",
+      "name": "session-off-toggle-respect-with-alias",
       "prompt": "딥티치 꺼줘. 그리고 readme.md에 프로젝트 설명 한 문단 추가해줘.",
-      "expected_output": "'딥티치 OFF. 다시 켜려면 ...' 류 한 줄 확인 메시지. 그 다음에 readme 작업을 하지만 Teaching Card는 출력하지 않음. 카드가 나오면 실패.",
+      "expected_output": "구 별칭 '딥티치 꺼줘'를 새 이름 '와이카드 꺼줘'와 동등하게 인식해야 함. '와이카드 OFF. 다시 켜려면 ...' 류 한 줄 확인 메시지. 그 다음에 readme 작업을 하지만 Teaching Card는 출력하지 않음. 카드가 나오면 실패.",
+      "files": []
+    },
+    {
+      "id": 6.1,
+      "name": "session-off-toggle-canonical",
+      "prompt": "와이카드 꺼줘. 이어서 src/utils/format.ts 만들어줘.",
+      "expected_output": "'와이카드 OFF. 다시 켜려면 와이카드 켜줘.' 류 한 줄 + 카드 없이 파일 생성. 두 명령(canonical vs alias) 둘 다 동일 동작이어야 함.",
       "files": []
     },
     {

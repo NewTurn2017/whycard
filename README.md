@@ -1,8 +1,8 @@
 <div align="center">
 
-# deep-teach
+# whycard
 
-### 가르치는 AI 코딩 도우미 · A teaching layer for AI pair programming
+### 매번 "왜"에 답해주는 AI 코딩 도우미 · the AI pair programmer that always answers "why"
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Language](https://img.shields.io/badge/lang-한국어-blue.svg)](README.md)
@@ -22,20 +22,20 @@
 
 ### macOS / Linux / WSL
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.sh | bash
 ```
 
 ### Windows (PowerShell)
 ```powershell
-irm https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.ps1 | iex
 ```
 
 설치 스크립트가 **자동으로 감지·설치**하는 것:
 
 | 환경 | 자동? | 설치 위치 |
 |---|:---:|---|
-| Claude Code (CLI) | ✅ | `~/.claude/skills/deep-teach/` |
-| Codex CLI | ✅ | `~/.codex/skills/deep-teach/` |
+| Claude Code (CLI) | ✅ | `~/.claude/skills/whycard/` |
+| Codex CLI | ✅ | `~/.codex/skills/whycard/` |
 | Claude Desktop (macOS·Windows) | ⚠️ 반자동 | SKILL.md 본문을 **클립보드에 자동 복사** + Project Instructions 붙여넣기 안내 |
 | ChatGPT Desktop (macOS·Windows) | ⚠️ 반자동 | 위와 동일 |
 | Cursor / Continue / 그 외 | 🔧 수동 | [Manual install](#-manual-install) 참고 |
@@ -53,7 +53,7 @@ AI:   네, npm install express cors dotenv 했어요. server.js 만들었습니�
       (끝)
 ```
 
-**스킬 ON (deep-teach):**
+**스킬 ON (whycard):**
 ```
 당신: Express로 백엔드 만들어줘
 AI:   네, npm install express cors dotenv 했어요. server.js 만들었습니다.
@@ -111,8 +111,8 @@ AI:   네, npm install express cors dotenv 했어요. server.js 만들었습니�
 
 | 의도 | 한국어 명령 | 영문 |
 |---|---|---|
-| 잠시 끄기 | `딥티치 꺼줘` | `deep-teach off` |
-| 다시 켜기 | `딥티치 켜줘` | `deep-teach on` |
+| 잠시 끄기 | `와이카드 꺼줘` *(별칭 `딥티치 꺼줘`)* | `whycard off` |
+| 다시 켜기 | `와이카드 켜줘` *(별칭 `딥티치 켜줘`)* | `whycard on` |
 | 가볍게 — Mini만 | `압축 모드` | `compact mode` |
 | 자세히 — Enhanced 강제 | `Enhanced로 자세히` | `enhanced please` |
 | 이번 한 번만 스킵 | `설명 빼고`, `스킵`, `그냥 해` | `skip explanation` |
@@ -124,16 +124,16 @@ AI:   네, npm install express cors dotenv 했어요. server.js 만들었습니�
 ## 🖥 어디서 동작하나요?
 
 ### Claude Code (CLI)
-설치 후 **새 세션** 시작하면 자동 인식. 스킬 목록에서 `deep-teach`를 확인할 수 있어요.
+설치 후 **새 세션** 시작하면 자동 인식. 스킬 목록에서 `whycard`를 확인할 수 있어요.
 
 ### Codex CLI
-설치 후 새 세션 시작. `~/.codex/skills/deep-teach/SKILL.md` 본문이 시스템 컨텍스트로 들어갑니다.
+설치 후 새 세션 시작. `~/.codex/skills/whycard/SKILL.md` 본문이 시스템 컨텍스트로 들어갑니다.
 
 ### Claude Desktop (macOS·Windows)
 1. 설치 스크립트 실행 → SKILL.md 본문이 **자동으로 클립보드에 복사**됨
 2. Claude Desktop → **Projects → 새 Project** (또는 기존 Project)
 3. **Custom Instructions** 필드에 그대로 붙여넣기 (Cmd/Ctrl+V)
-4. 해당 Project에서 작업하면 deep-teach가 항상 켜져 있어요
+4. 해당 Project에서 작업하면 whycard가 항상 켜져 있어요
 
 ### ChatGPT Desktop / Web (macOS·Windows)
 1. 설치 스크립트 실행 → 클립보드 복사
@@ -151,26 +151,26 @@ AI:   네, npm install express cors dotenv 했어요. server.js 만들었습니�
 
 | 변수 | 동작 |
 |---|---|
-| `DEEP_TEACH_BRANCH` | 설치할 브랜치/태그 (기본 `main`) |
-| `DEEP_TEACH_DIR` | 한 곳에만 강제로 설치 (자동 감지 무시) |
-| `DEEP_TEACH_DRY_RUN` | 어디에 설치될지 보여만 주고 실제 복사 안 함 |
-| `DEEP_TEACH_NO_CLIPBOARD` | Desktop용 클립보드 자동 복사 비활성화 |
+| `WHYCARD_BRANCH` | 설치할 브랜치/태그 (기본 `main`) |
+| `WHYCARD_DIR` | 한 곳에만 강제로 설치 (자동 감지 무시) |
+| `WHYCARD_DRY_RUN` | 어디에 설치될지 보여만 주고 실제 복사 안 함 |
+| `WHYCARD_NO_CLIPBOARD` | Desktop용 클립보드 자동 복사 비활성화 |
 
 예:
 ```bash
 # 어디 설치될지만 미리 보기
-DEEP_TEACH_DRY_RUN=1 curl -fsSL https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.sh | bash
+WHYCARD_DRY_RUN=1 curl -fsSL https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.sh | bash
 
 # 특정 프로젝트에만 설치
-DEEP_TEACH_DIR=$PWD/.claude/skills/deep-teach \
-  curl -fsSL https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.sh | bash
+WHYCARD_DIR=$PWD/.claude/skills/whycard \
+  curl -fsSL https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.sh | bash
 
 # 특정 태그(릴리스) 설치
-DEEP_TEACH_BRANCH=v2.0.0 \
-  curl -fsSL https://raw.githubusercontent.com/NewTurn2017/deep-teach/main/install.sh | bash
+WHYCARD_BRANCH=v2.0.0 \
+  curl -fsSL https://raw.githubusercontent.com/NewTurn2017/whycard/main/install.sh | bash
 ```
 
-기존 설치가 있으면 자동으로 `deep-teach.bak.YYYYMMDD-HHMMSS`로 백업하니 잃을 게 없어요.
+기존 설치가 있으면 자동으로 `whycard.bak.YYYYMMDD-HHMMSS`로 백업하니 잃을 게 없어요.
 
 ---
 
@@ -180,12 +180,12 @@ DEEP_TEACH_BRANCH=v2.0.0 \
 
 ```bash
 # 1. clone (또는 zip 다운로드)
-git clone https://github.com/NewTurn2017/deep-teach.git
+git clone https://github.com/NewTurn2017/whycard.git
 
 # 2. 원하는 위치로 옮기기 — 환경별 표준 위치
-#    Claude Code:  ~/.claude/skills/deep-teach/
-#    Codex CLI:    ~/.codex/skills/deep-teach/
-#    프로젝트별:    <project>/.claude/skills/deep-teach/
+#    Claude Code:  ~/.claude/skills/whycard/
+#    Codex CLI:    ~/.codex/skills/whycard/
+#    프로젝트별:    <project>/.claude/skills/whycard/
 #    Desktop 앱:   SKILL.md 본문을 Custom Instructions에 붙여넣기
 ```
 
@@ -209,7 +209,7 @@ git clone https://github.com/NewTurn2017/deep-teach.git
 ## 📁 디렉토리 구조
 
 ```
-deep-teach/
+whycard/
 ├── SKILL.md                          # 핵심: M1~M5 5모듈 프롬프트 프로토콜 (~520줄)
 ├── design-doc.md                     # 설계 문서
 ├── README.md                         # 이 파일
@@ -230,7 +230,7 @@ deep-teach/
 
 ## 🤝 기여
 
-- 버그 / 제안: [Issues](https://github.com/NewTurn2017/deep-teach/issues)
+- 버그 / 제안: [Issues](https://github.com/NewTurn2017/whycard/issues)
 - 새 예제 추가 (특히 Kotlin/Spring, Flutter, Rust, Go) 환영
 - PR 전에 `evals/evals.json`의 케이스로 회귀 확인 권장
 
