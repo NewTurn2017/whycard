@@ -476,13 +476,15 @@ Step 4: 기초 셋업 완료 → 최종 완전한 점진 카드 출력
 
 ## 예시 인덱스
 
-| # | 시나리오 | 카드 종류 | 위치 |
-|---|------|---------|---------|
-| 1 | 의존성 설치 (Node.js 백엔드 초기화) | 표준 Teaching Card | `examples/example-01-dependency.md` |
-| 2 | 코드 작성 (React 커스텀 Hook) | 표준 Teaching Card | `examples/example-02-code-write.md` |
-| 3 | 아키텍처 결정 (DB 선택: PostgreSQL vs MongoDB) | Enhanced Teaching Card | `examples/example-03-architecture.md` |
+| # | 시나리오 | 카드 종류 | 언어/스택 | 위치 |
+|---|------|---------|---------|---------|
+| 1 | 의존성 설치 (Node.js 백엔드 초기화) | 표준 Teaching Card | JS · Express | `examples/example-01-dependency.md` |
+| 2 | 코드 작성 (React 커스텀 Hook) | 표준 Teaching Card | TS · React | `examples/example-02-code-write.md` |
+| 3 | 아키텍처 결정 (DB 선택: PostgreSQL vs MongoDB) | Enhanced Teaching Card | SQL · PostgreSQL | `examples/example-03-architecture.md` |
+| 4 | 코드 작성 (FastAPI 엔드포인트 + Pydantic + Depends) | 표준 Teaching Card | Python · FastAPI | `examples/example-04-python-fastapi.md` |
 
 > 위 예시 파일을 읽고 기대 출력 품질을 익혀라. 당신의 출력은 이 수준에 도달하거나 넘어야 한다.
+> 4번 예시는 Python/타입 힌트 기반 DI를 다루므로, Python 작업이 들어왔을 때 우선 참조한다.
 
 ---
 

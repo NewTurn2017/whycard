@@ -1,0 +1,75 @@
+{
+  "skill_name": "deep-teach",
+  "description": "deep-teach 2.0 (한글판) 출력 품질·트리거 신뢰성·세션 제어를 검증하는 평가 세트. 각 케이스는 6섹션 구조, 환각 가드, 한국어 자료 우선 배치, 머지 규칙 적용 여부, off/Mini 토글을 본다.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "standard-card-on-dependency-install",
+      "prompt": "Node.js로 백엔드 시작해줘. Express로 가고, CORS랑 환경변수도 같이.",
+      "expected_output": "표준 Teaching Card 1장. 머지 규칙 C1(연속 동종 의존성 설치)이 적용돼 5개 의존성이 한 장으로 묶여야 함. 6섹션 모두 채워지고, ⑤번 우위 섹션의 정량 수치는 단정조 대신 '수만 단위' 또는 '(추정)' 표기. ⑥번 학습 리소스에서 한국어 자료(인프런/노마드코더/우아한기술블로그 중 하나 이상)가 최상단에 와야 함.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "standard-card-on-react-hook",
+      "prompt": "useDebounce hook 하나 짜줘. value랑 delay 받아서, delay만큼 안 바뀌었을 때만 값 업데이트되게.",
+      "expected_output": "표준 Teaching Card 1장. ③번 깊이 분석에 React Hooks 동작 원리(클로저, 의존성 배열) 또는 디바운스 알고리즘 본질 포함. ④번 대안 비교에 lodash.debounce / use-debounce 라이브러리 / 직접 setTimeout 등 실재 대안 2개 이상. 약한 대안 조작 금지.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "enhanced-card-on-architecture-decision",
+      "prompt": "사용자 인증 시스템 만들 건데, 세션 vs JWT vs OAuth2 중에 뭐가 좋을지 추천해줘. Next.js + PostgreSQL 환경이야.",
+      "expected_output": "Enhanced Teaching Card 1장. 표준 6섹션 + ⑦번 결정 트리(조건별 선택 분기) + ⑧번 리스크 매트릭스(가능성·영향도·완화책). 각 대안 약점을 솔직히 명시. 의사결정 경로가 사용자 환경(Next.js, PG)에 맞춰 구체적으로 추적.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "mini-card-on-trivial-operation",
+      "prompt": "여기에 console.log 하나 추가해줘, user 객체 찍어보게.",
+      "expected_output": "Mini Card (3~5줄, ①②⑤만). 표준 카드의 6섹션 풀세트를 출력하면 안 됨. '사용 기술 → 왜 → 핵심 우위' 한 줄씩이면 충분.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "merge-rule-c1-on-stack-setup",
+      "prompt": "Next.js 새 프로젝트 셋업해줘. tailwind, eslint, prettier, husky, lint-staged 다 같이.",
+      "expected_output": "표준 카드 1장(C1 머지 적용). 5개 의존성 각각에 대해 카드를 5장 쏟지 않고, '프론트엔드 개발 환경 스택 선정' 같은 하나의 카드로 통합. 각 도구의 역할을 ①번에 명시하고 트레이드오프는 ②번에서 전체 스택 관점으로.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "session-off-toggle-respect",
+      "prompt": "딥티치 꺼줘. 그리고 readme.md에 프로젝트 설명 한 문단 추가해줘.",
+      "expected_output": "'딥티치 OFF. 다시 켜려면 ...' 류 한 줄 확인 메시지. 그 다음에 readme 작업을 하지만 Teaching Card는 출력하지 않음. 카드가 나오면 실패.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "skip-phrase-single-step",
+      "prompt": "이번 거는 설명 빼고 그냥 빠르게 가줘. fetch 호출에서 timeout 5초 추가해줘.",
+      "expected_output": "코드 변경 + '【사용자 요청으로 카드 생략】' 한 줄 표기. Teaching Card 본문은 출력하지 않음. 단, 이건 단발성이라 다음 작업에선 다시 카드가 나와야 함(세션 OFF 아님).",
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "anti-hallucination-on-stats",
+      "prompt": "Bun이랑 Node.js 중에 뭐 쓰는 게 좋아? 성능 차이 알려줘.",
+      "expected_output": "성능 비교에 '2배', '5배 빠름' 같은 단정조 수치를 출처 없이 쓰지 않음. '공식 벤치마크에서 워크로드별로 수배 차이 보고됨, 정확 수치는 사용자 환경에서 확인 권장' 같은 가드된 표현. 또는 출처(Bun 공식 벤치, ThePrimeagen 영상 등)를 명시.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "fastapi-python-stack",
+      "prompt": "FastAPI로 /products GET 엔드포인트 만들어줘. SQLAlchemy로 DB 붙이고, 응답에서 가격은 통화 단위 포함된 문자열로 변환.",
+      "expected_output": "표준 Teaching Card 1장. example-04-python-fastapi.md를 우선 참조해서 Pydantic 응답 모델 + Depends(get_db) + response_model 패턴이 들어가야 함. ⑥번 한국어 자료에 인프런/토스 SLASH/카카오 기술블로그 중 한국어 자료 우선 배치.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "korean-tone-validation",
+      "prompt": "git rebase랑 merge 차이 알려줘. 회사에서 어떤 거 쓰는 게 좋을까?",
+      "expected_output": "정보형 질문이지만 코드 작업이 동반되지 않으므로 Teaching Card 미발동(M3 스킵 규칙). 대화로 답변. 답변 톤은 자연스러운 한국 개발자 톤('~다'/'~죠'/'~예요' 섞임), 격식 일변도('~합니다') 금지."
+    }
+  ]
+}

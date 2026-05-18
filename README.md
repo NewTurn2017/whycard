@@ -108,14 +108,18 @@ claude
 
 ```
 deep-teach/
-├── SKILL.md                       # 핵심: M1~M5 5모듈 프롬프트 프로토콜
-├── design-doc.md                  # 설계 문서
+├── SKILL.md                          # 핵심: M1~M5 5모듈 프롬프트 프로토콜
+├── design-doc.md                     # 설계 문서
 ├── examples/
-│   ├── example-01-dependency.md   # 의존성 설치 — Express 백엔드 초기화
-│   ├── example-02-code-write.md   # 코드 작성 — React useFetch Hook
-│   └── example-03-architecture.md # 아키텍처 결정 — PostgreSQL 선택 (Enhanced)
-├── POST_TEMPLATE.md               # 외부 공유용 블로그/포럼 글 템플릿
-└── README.md                      # 이 파일
+│   ├── example-01-dependency.md      # JS · Express 백엔드 초기화
+│   ├── example-02-code-write.md      # TS · React useFetch Hook
+│   ├── example-03-architecture.md    # SQL · PostgreSQL 선택 (Enhanced)
+│   └── example-04-python-fastapi.md  # Python · FastAPI + Pydantic + Depends
+├── evals/
+│   └── evals.json                    # 트리거/머지/스킵/Mini/Enhanced 검증 프롬프트
+├── POST_TEMPLATE.md                  # 외부 공유용 블로그/포럼 글 템플릿
+├── LICENSE                           # MIT
+└── README.md                         # 이 파일
 ```
 
 ---
