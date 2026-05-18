@@ -1,149 +1,149 @@
-# Few-Shot 示例 3：架构决策场景（Enhanced Card）
+# Few-Shot 예시 3: 아키텍처 결정 시나리오 (Enhanced Card)
 
-> **场景**：用户正在规划一个内容管理系统（CMS）的后端数据库选型
-> **操作**：架构决策 —— 选择 PostgreSQL 作为主数据库
-> **卡片类型**：Enhanced Teaching Card（含决策树 + 风险提示）
+> **시나리오:** CMS(콘텐츠 관리 시스템) 백엔드 DB 선택 기획 중
+> **작업:** 아키텍처 결정 — PostgreSQL을 메인 DB로 선택
+> **카드 종류:** Enhanced Teaching Card (결정 트리 + 리스크 매트릭스 포함)
 
 ---
 
-## 用户请求
+## 사용자 요청
 
-> 我要做一个内容管理系统，有文章、用户、评论、标签这些核心实体，数据之间关联比较多。后端用 Node.js。帮我选一个数据库。
+> CMS 만들 거야. 글, 사용자, 댓글, 태그 같은 핵심 엔티티가 있고 데이터 간 관계가 많아. 백엔드는 Node.js. DB 골라줘.
 
-## AI 正常回复
+## AI 일반 답변
 
-根据你的项目特征分析，我推荐使用 **PostgreSQL** 作为主数据库。让我先说明理由，然后搭建数据库连接层。
+프로젝트 특성을 보면 **PostgreSQL**을 메인 DB로 추천합니다. 근거를 먼저 정리한 다음 DB 연결 계층을 만들게요.
 
-你的项目有以下关键特征：
+당신의 프로젝트는 다음 특성이 명확합니다:
 
-1. **强关系型数据模型** — 文章-评论-用户-标签之间存在多对多/一对多关系
-2. **需要事务一致性** — 如发布文章时同时更新分类计数 + 记录操作日志
-3. **复杂查询需求** — 按标签筛选 + 按作者过滤 + 按时间范围排序的组合查询
-4. **数据结构相对稳定** — CMS 的 Schema 不会频繁变动
+1. **강한 관계형 데이터 모델** — 글-댓글-사용자-태그 간 다대다/일대다 관계 다수
+2. **트랜잭션 일관성 필요** — 글 발행 시 분류 카운트 업데이트 + 작업 로그 기록을 원자적으로
+3. **복잡한 쿼리** — 태그 필터 + 작성자 필터 + 시간 범위 정렬 조합 쿼리
+4. **상대적으로 안정된 데이터 구조** — CMS 스키마는 자주 안 바뀜
 
-PostgreSQL 在这些场景下是业界标准选择。下面开始实施...
+이런 시나리오에선 PostgreSQL이 업계 표준 선택입니다. 시작합니다...
 
-## AI 执行的操作
+## AI 실행
 
 ```bash
 npm install pg @types/pg
 ```
 
-创建 `src/db/index.ts` 数据库连接模块和初始 Schema 设计。
+`src/db/index.ts` DB 연결 모듈과 초기 스키마 설계 생성.
 
 ---
 
-🎯 **STEP 1 技术深度解析（增强版）**
+🎯 **STEP 1 — 기술 깊이 분석 (강화판)**
 
-📌 **操作：** 架构决策 —— 选择 PostgreSQL 作为 CMS 项目的持久化存储方案
+📌 **작업:** 아키텍처 결정 — CMS 프로젝트 영속 저장소로 PostgreSQL 선택
 
 ---
 
-### ① 🛠️ 所用技术
+### ① 🛠️ 사용 기술
 
-| 属性 | 内容 |
+| 속성 | 내용 |
 |------|------|
-| **技术** | PostgreSQL 16+ |
-| **分类** | 关系型数据库管理系统（RDBMS / SQL Database） |
-| **角色** | 项目的主数据存储引擎，负责所有结构化数据的持久化、查询、事务管理 |
+| **기술** | PostgreSQL 16+ |
+| **분류** | 관계형 DB 관리 시스템 (RDBMS / SQL Database) |
+| **역할** | 프로젝트 메인 데이터 저장 엔진. 모든 구조화 데이터의 영속화/조회/트랜잭션 관리 담당 |
 
-**配套技术：**
-- **pg (node-postgres)** 8.11+ — Node.js 的 PostgreSQL 驱动（底层、高性能）
-- **ORM 可选**：Prisma / Drizzle ORM / TypeORM（本步骤先用原生 pg 驱动）
+**보조 기술:**
+- **pg (node-postgres)** 8.11+ — Node.js의 PostgreSQL 드라이버 (저수준, 고성능)
+- **ORM 옵션**: Prisma / Drizzle ORM / TypeORM (이번 단계는 우선 native pg 드라이버 사용)
 
-### ② 💡 为什么选择这项技术
+### ② 💡 왜 골랐나
 
-**项目约束：**
-- **数据模型约束**：文章、用户、评论、标签之间有明确的外键关系（多对多标签-文章、一对多用户-评论、一对多文章-评论）
-- **一致性约束**：发布文章时需原子性地更新多个表（文章状态 + 分类文章数 + 活动日志），不允许部分成功
-- **查询复杂度约束**：需要支持多条件组合筛选（WHERE + JOIN + GROUP BY + ORDER BY + LIMIT/OFFSET 分页）
-- **数据量预估约束**：初期 < 10 万条记录，中期可能到百万级，但单表不太会过亿
-- **团队技能约束**：团队熟悉 SQL 基础语法，有数据库课程背景
+**프로젝트 제약:**
+- **데이터 모델 제약:** 글, 사용자, 댓글, 태그 간 명확한 FK 관계 (다대다 태그-글, 일대다 사용자-댓글, 일대다 글-댓글)
+- **일관성 제약:** 글 발행 시 여러 테이블(글 상태 + 분류 글수 + 활동 로그) 원자적 업데이트 필요, 부분 성공 허용 안 됨
+- **쿼리 복잡도 제약:** 다중 조건 조합 필터링 (WHERE + JOIN + GROUP BY + ORDER BY + LIMIT/OFFSET)
+- **데이터 규모 추정:** 초기 10만 건 미만, 중기 백만 건 가능, 단일 테이블이 억 단위 가능성 낮음
+- **팀 스킬 제약:** 팀이 SQL 기초에 익숙, DB 수업 백그라운드 있음
 
-**匹配原因：**
+**매칭 근거:**
 
-| 约束 | PostgreSQL 如何满足 |
+| 제약 | PostgreSQL이 충족 |
 |------|-------------------|
-| 强关系模型 | 原生支持 FOREIGN KEY / REFERENCES 约束，自动级联更新/删除 |
-| 事务一致性 | 完整的 ACID 支持，MVCC 并发控制，SAVEPOINT 嵌套事务 |
-| 复杂查询 | 强大的查询优化器（基于成本的 CBO）、JOIN 性能优秀、支持窗口函数/CTE |
-| 数据规模 | 百万级数据在合理索引下毫秒级响应；PG 单表可处理数十亿行 |
-| 团队 SQL 基础 | SQL 是计算机专业必修课，学习成本低 |
+| 강한 관계형 모델 | FOREIGN KEY / REFERENCES 네이티브 지원, 캐스케이드 자동 |
+| 트랜잭션 일관성 | 완전 ACID 지원, MVCC 동시성 제어, SAVEPOINT 중첩 트랜잭션 |
+| 복잡 쿼리 | 강력한 쿼리 옵티마이저(비용 기반 CBO), JOIN 성능 우수, 윈도 함수/CTE 지원 |
+| 데이터 규모 | 적절한 인덱스 하에 백만 건도 밀리초 응답, 단일 테이블 수십억 행 처리 가능 |
+| 팀 SQL 기초 | SQL은 CS 전공 필수 과목, 학습 비용 낮음 |
 
-**权衡取舍（Trade-off）：**
+**Trade-off:**
 ```
-✅ 选择了：
-   - 强一致性保证（ACID 事务）
-   - 成熟的关系建模能力（Normalization / Foreign Keys）
-   - 强大的查询语言（SQL 是图灵完备的声明式查询语言）
-   - JSONB 支持兼顾灵活性（不是纯 rigid schema）
-   - 30 年历史的极端稳定性
+✅ 얻은 것:
+   - 강한 일관성 보장 (ACID 트랜잭션)
+   - 성숙한 관계형 모델링 (정규화 / FK)
+   - 강력한 쿼리 언어 (SQL은 튜링 완전한 선언적 쿼리 언어)
+   - JSONB로 유연성 보완 (순수 rigid schema 아님)
+   - 30년 역사의 극단적 안정성
 
-❌ 放弃了：
-   - MongoDB 的水平扩展便利性（Sharding 开箱即用）
-   - MongoDB 的 Schema 灵活性（字段可随时增减无需迁移）
-   - MongoDB 的嵌套文档自然表达（Comment 直接嵌入 Article 文档）
-   - Redis 的极致读取速度（内存级延迟）
+❌ 포기한 것:
+   - MongoDB의 수평 확장 편의성 (Sharding 기본 제공)
+   - MongoDB의 스키마 유연성 (필드 자유 추가/삭제, 마이그레이션 불필요)
+   - MongoDB의 중첩 문서 자연 표현 (댓글을 글 문서에 직접 임베드)
+   - Redis의 극단적 읽기 속도 (메모리 수준 지연)
 
-⚖️ 这个交换在本项目中是值得的，因为：
-   CMS 的核心是「结构化内容」，关系模型天然匹配；
-   一致性比灵活性更重要（不能出现文章发布了但分类计数没更新的情况）；
-   PG 的 JSONB 字段保留了应对未来 Schema 变更的能力。
+⚖️ 이 교환이 가치 있는 이유:
+   CMS의 핵심은 "구조화된 콘텐츠"라 관계형 모델이 자연 일치;
+   일관성이 유연성보다 중요 (글 발행됐는데 분류 카운트 안 올라간 상황 허용 불가);
+   PG의 JSONB가 미래 스키마 변경 대응 능력 유지.
 ```
 
-### ③ 📚 技术深度剖析
+### ③ 📚 기술 깊이 분석
 
-#### 【核心原理 — PostgreSQL MVCC 多版本并发控制】
+#### 【핵심 원리 — PostgreSQL MVCC 멀티버전 동시성 제어】
 
-PostgreSQL 的并发模型与 MySQL InnoDB 有本质区别。理解 MVCC 是理解 PG 的关键：
+PostgreSQL의 동시성 모델은 MySQL InnoDB와 본질적으로 다르다. MVCC 이해가 PG 이해의 열쇠다.
 
 ```
-传统锁模型（如 MySQL MyISAM）:
-  写者 → 锁整张表 → 读者等待 → 写完释放 → 读者才能读
-  问题：读写互相阻塞，并发性能差
+전통 락 모델 (MySQL MyISAM 등):
+  쓰는 자 → 테이블 전체 락 → 읽는 자 대기 → 쓰기 완료 후 해제 → 읽기 가능
+  문제: 읽기·쓰기 상호 차단, 동시성 성능 나쁨
 
-PostgreSQL MVCC 模型:
+PostgreSQL MVCC 모델:
   
-  时间线 ──────────────────────────────────────→
+  타임라인 ──────────────────────────────────────→
          T1          T2           T3          T4
   
-  事务A:  [────── 读取 v1 ────] 
-                              [────── 更新为 v2 ──]
-                                                  [提交]
+  트랜잭션A:  [────── v1 읽기 ────] 
+                              [────── v2로 업데이트 ──]
+                                                  [커밋]
   
-  事务B:               [────── 读取 v1 ────]      ← 读到的是快照！不受 A 的写影响
-                                                   ← 即使 A 还没提交，B 也不阻塞！
+  트랜잭션B:               [────── v1 읽기 ────]     ← 스냅샷 읽음! A의 쓰기 영향 없음
+                                                    ← A가 미커밋이어도 B는 차단 없음!
 
-核心机制：
+핵심 메커니즘:
   ┌─────────────────────────────────────────────────┐
-  │ PG 不覆盖旧数据，而是写入新版本                   │
+  │ PG는 옛 데이터를 덮어쓰지 않고 새 버전을 추가          │
   │                                                   │
-  │  数据页 (Heap Tuple):                            │
+  │  데이터 페이지 (Heap Tuple):                       │
   │  ┌────────────────────────────────────────┐     │
-  │  │ xmin=100 xmax=0   data="hello"  ← 旧版本  │     │
+  │  │ xmin=100 xmax=0   data="hello"  ← 옛 버전 │     │
   │  ├────────────────────────────────────────┤     │
-  │  │ xmin=102 xmax=0   data="world"  ← 新版本  │     │
+  │  │ xmin=102 xmax=0   data="world"  ← 새 버전 │     │
   │  └────────────────────────────────────────┘     │
   │                                                   │
-  │  每个 tuple 记录:                                  │
-  │  • xmin = 创建该版本的事务 ID                      │
-  │  • xmax = 删除/更新该版本的事务 ID (0=有效)        │
-  │  • 事务通过 visibility map 判断自己能看到哪个版本  │
+  │  각 tuple이 기록:                                  │
+  │  • xmin = 이 버전을 생성한 트랜잭션 ID              │
+  │  • xmax = 이 버전을 삭제/업데이트한 트랜잭션 ID(0=유효)│
+  │  • visibility map으로 각 트랜잭션이 어떤 버전을 보는지 판단│
   └─────────────────────────────────────────────────┘
 ```
 
-**MVCC 带来的关键特性：**
+**MVCC가 가져오는 핵심 특성:**
 
-1. **读不阻塞写，写不阻塞读**（Reader-Writer Non-Blocking）
-2. **每个事务看到的是一致性的时间点快照**（Snapshot Isolation）
-3. **代价**： dead tuples 需要定期 VACUUM 清理回收空间
+1. **읽기는 쓰기를 차단 안 함, 쓰기도 읽기를 차단 안 함** (Reader-Writer Non-Blocking)
+2. **각 트랜잭션이 일관된 시점 스냅샷을 봄** (Snapshot Isolation)
+3. **대가:** dead tuples를 주기적으로 VACUUM으로 정리해 공간 회수 필요
 
-#### 【关键概念】
+#### 【주요 개념】
 
-**概念 1：B-Tree 索引与查询优化器**
+**개념 1: B-Tree 인덱스와 쿼리 옵티마이저**
 
 ```sql
--- CMS 核心查询示例：获取某标签下按热度排序的文章列表
+-- CMS 핵심 쿼리 예시: 특정 태그의 인기순 글 목록
 SELECT a.id, a.title, a.created_at, COUNT(c.id) as comment_count
 FROM articles a
 JOIN article_tags at ON a.id = at.article_id
@@ -158,78 +158,78 @@ LIMIT 20 OFFSET 0;
 ```
 
 ```sql
--- 为此查询优化的复合索引策略
--- 索引1：加速 tag slug 查找
+-- 이 쿼리를 위한 복합 인덱스 전략
+-- 인덱스1: tag slug 검색 가속
 CREATE INDEX idx_tags_slug ON tags(slug);
 
--- 索引2：加速 article_tags 关联查找
+-- 인덱스2: article_tags 조인 검색 가속
 CREATE INDEX idx_article_tags_article_id ON article_tags(article_id);
 CREATE INDEX idx_article_tags_tag_id ON article_tags(tag_id);
 
--- 索引3：加速 articles 过滤 + 排序（覆盖索引）
+-- 인덱스3: articles 필터링 + 정렬 가속 (Covering Index)
 CREATE INDEX idx_articles_published_filter 
   ON articles(status, created_at DESC) 
-  INCLUDE (id, title);  -- PostgreSQL 11+ 的 Covering Index
+  INCLUDE (id, title);  -- PostgreSQL 11+의 Covering Index
 ```
 
-**概念 2：JSONB — 关系型数据库中的灵活利器**
+**개념 2: JSONB — 관계형 DB 안의 유연성 무기**
 
 ```sql
--- CMS 中文章的"扩展属性"用 JSONB 存储（避免频繁 ALTER TABLE）
+-- CMS의 글 "확장 속성"을 JSONB로 저장 (빈번한 ALTER TABLE 회피)
 CREATE TABLE articles (
   id SERIAL PRIMARY KEY,
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   status VARCHAR(20) DEFAULT 'draft',
   author_id INTEGER REFERENCES users(id),
-  metadata JSONB DEFAULT '{}',    -- 扩展字段：封面图、SEO信息、自定义配置
+  metadata JSONB DEFAULT '{}',    -- 확장 필드: 커버 이미지, SEO 정보, 커스텀 설정
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 插入带元数据的文章
+-- 메타데이터 포함 글 삽입
 INSERT INTO articles (title, content, metadata) VALUES (
-  '深入理解 PostgreSQL',
+  'PostgreSQL 깊이 이해',
   '...',
   '{"cover_image": "/imgs/pg-cover.jpg", "seo": {"description": "...", "keywords": ["postgres", "database"]}, "reading_time": 15}'
 );
 
--- JSONB 的 GIN 索引支持高效查询
+-- JSONB의 GIN 인덱스로 효율적 쿼리
 CREATE INDEX idx_articles_metadata ON articles USING GIN (metadata);
 
--- 查询：找所有阅读时长 > 10 分钟的文章
+-- 쿼리: 읽기 10분 이상 글 찾기
 SELECT title, metadata->>'reading_time' as minutes
 FROM articles
 WHERE (metadata->>'reading_time')::int > 10;
 
--- 查询：找包含特定 SEO 关键词的文章
+-- 쿼리: 특정 SEO 키워드 포함 글 찾기
 SELECT title
 FROM articles
 WHERE metadata @> '{"seo": {"keywords": "database"}}';
--- @> 操作符检查 JSON 包含关系，由 GIN 索引加速
+-- @> 연산자가 JSON 포함 관계 검사, GIN 인덱스로 가속
 ```
 
-#### 【实现细节】
+#### 【구현 디테일】
 
-- **数据结构**：
-  - **Heap File**：数据以 Append-only 方式追加到数据页（8KB pages），每行是一个 Heap Tuple
-  - **B-Tree Index**：平衡多路搜索树，叶子节点包含指向 heap tuple 的物理位置指针（CTID）
-  - **Free Space Map (FSM)**：跟踪每个数据页的空闲空间，供 INSERT 快速定位
-  - **Visibility Map**：标记哪些数据页的所有 tuple 对所有事务可见（加速 VACUUM 和 Index-Only Scan）
+- **데이터 구조:**
+  - **Heap File:** 데이터 페이지(8KB)에 append-only로 추가, 각 행이 Heap Tuple
+  - **B-Tree Index:** 평형 다분 검색 트리, 리프 노드가 heap tuple 물리 위치 포인터(CTID) 보관
+  - **Free Space Map (FSM):** 각 데이터 페이지의 빈 공간 추적, INSERT가 빠르게 위치 찾도록
+  - **Visibility Map:** 모든 트랜잭션에게 보이는 페이지 표시 (VACUUM과 Index-Only Scan 가속)
 
-- **算法复杂度**：
-  - B-Tree 查找：O(log n)，n = 索引条目数
-  - Hash Join（等值连接）：O(N + M)
-  - Sort Merge Join（范围连接）：O(N log N + M log M)
-  - Nested Loop Join（小表驱动大表）：O(N * M) — 最差但有索引时退化很快
-  - VACUUM 全表清理：O(total_tuples)
+- **알고리즘 복잡도:**
+  - B-Tree 검색: O(log n), n = 인덱스 항목 수
+  - Hash Join (등값 조인): O(N + M)
+  - Sort Merge Join (범위 조인): O(N log N + M log M)
+  - Nested Loop Join (작은 테이블 → 큰 테이블): O(N * M) — 최악이지만 인덱스 있으면 급감
+  - VACUUM 전체 정리: O(total_tuples)
 
-- **关键机制**：
-  1. **查询优化器（Planner/Optimizer）**：基于统计信息（`ANALYZE` 收集的直方图/MCV/相关性）估算每种执行计划的成本（Cost = CPU cost + I/O cost），选择成本最低的计划
-  2. **WAL (Write-Ahead Logging)**：每次数据修改先写 WAL 日志再写数据页，崩溃恢复时重放 WAL 保证 durability
-  3. **Checkpoint**：周期性将 dirty buffer 刷盘并截断 WAL，平衡性能与恢复时间
-  4. **Autovacuum Daemon**：后台进程自动清理 dead tuples、冻结旧事务 ID、更新统计信息
+- **핵심 메커니즘:**
+  1. **쿼리 옵티마이저 (Planner/Optimizer):** 통계 정보(`ANALYZE`로 수집한 히스토그램/MCV/correlation)로 각 실행 계획의 비용(Cost = CPU + I/O) 추정, 비용 최저 계획 선택
+  2. **WAL (Write-Ahead Logging):** 모든 데이터 수정을 먼저 WAL 로그에 기록 후 데이터 페이지 기록, 크래시 복구 시 WAL 리플레이로 durability 보장
+  3. **Checkpoint:** 주기적으로 dirty buffer를 디스크로 플러시하고 WAL 자르기, 성능과 복구 시간 균형
+  4. **Autovacuum Daemon:** 백그라운드 프로세스가 dead tuples 자동 정리, 옛 트랜잭션 ID freeze, 통계 정보 업데이트
 
-- **执行流程（一次 SELECT）：
+- **실행 흐름 (한 번의 SELECT):**
   ```
   Parser → Analyzer → Rewriter → Planner → Executor
                                               ↓
@@ -237,162 +237,164 @@ WHERE metadata @> '{"seo": {"keywords": "database"}}';
                                                       ↓
                                             [Index Scan / Seq Scan]
                                                       ↓
-                                            [Heap Fetch (if needed)]
+                                            [Heap Fetch (필요 시)]
                                                       ↓
                                             [Result assembly]
   ```
 
-#### ⚠️ **常见陷阱**
+#### ⚠️ **자주 빠지는 함정**
 
-| # | 陷阱 | 后果 | 避免/解决方法 |
-|---|------|------|--------------|
-| 1 | **N+1 查询问题** | 循环中逐条查询关联数据，O(N) 次数据库往返 | 使用 JOIN 或 `WHERE IN (...)` 批量查询；ORM 中使用 eager loading (`include`/`populate`) |
-| 2 | **缺少索引导致全表扫描** | 数据量增长后查询从毫秒变秒级 | 用 `EXPLAIN ANALYZE` 分析执行计划；为 WHERE/JOIN/ORDER BY 列建索引 |
-| 3 | **忘记 VACUUM 导致表膨胀** | dead tuples 占据空间不释放，表体积持续增长，查询变慢 | 确保 autovacuum 运行正常；大批量 DELETE 后手动 `VACUUM ANALYZE table` |
-| 4 | **长事务阻止 VACUUM** | autovacuum 无法清理该事务之前的 dead tuples，表快速膨胀 | 监控 `pg_stat_activity` 中的长事务；设置 `idle_in_transaction_session_timeout` |
-| 5 | **OID 自增耗尽风险**（SERIAL 类型） | SERIAL 内部用 INTEGER（最大 21 亿），高写入场景可能耗尽 | 新项目统一使用 `BIGSERIAL` / `GENERATED ALWAYS AS IDENTITY` |
+| # | 함정 | 결과 | 회피/해결 |
+|---|------|------|----------|
+| 1 | **N+1 쿼리 문제** | 루프 안에서 관련 데이터를 한 건씩 조회, O(N) DB 왕복 | JOIN 또는 `WHERE IN (...)` 일괄 쿼리. ORM은 eager loading (`include`/`populate`) |
+| 2 | **인덱스 부재로 전체 스캔** | 데이터 증가 후 쿼리가 밀리초에서 초 단위로 | `EXPLAIN ANALYZE`로 실행 계획 분석. WHERE/JOIN/ORDER BY 컬럼에 인덱스 |
+| 3 | **VACUUM 안 돌려서 테이블 비대화** | dead tuples가 공간 안 풀어, 테이블 부피 지속 증가, 쿼리 느려짐 | autovacuum 정상 동작 확인. 대량 DELETE 후 수동 `VACUUM ANALYZE table` |
+| 4 | **장기 트랜잭션이 VACUUM 차단** | autovacuum이 해당 트랜잭션 이전 dead tuples 정리 못함, 테이블 급팽창 | `pg_stat_activity`의 장기 트랜잭션 모니터링. `idle_in_transaction_session_timeout` 설정 |
+| 5 | **OID 자증 고갈 리스크 (SERIAL 타입)** | SERIAL 내부 INTEGER (최대 21억), 고쓰기 시나리오에서 고갈 가능 | 신규 프로젝트는 `BIGSERIAL` / `GENERATED ALWAYS AS IDENTITY` 일관 사용 |
 
-### ④ 🔄 可替代方案对比
+### ④ 🔄 대안 비교
 
-| 对比维度 | ✅ **本选方案（PostgreSQL 16）** | 🔶 **替代 A（MongoDB 7.0）** | 🔶 **替代 B（MySQL 8.0）** | 🔶 **替代 C（SQLite）** |
+| 비교 축 | ✅ **선택한 방안 (PostgreSQL 16)** | 🔶 **대안 A (MongoDB 7.0)** | 🔶 **대안 B (MySQL 8.0)** | 🔶 **대안 C (SQLite)** |
 |---------|--------------------------------|---------------------------|-------------------------|---------------------|
-| **数据模型** | 关系型（Relational / SQL） | 文档型（Document / BSON） | 关系型（Relational / SQL） | 关系型（嵌入式 / SQL） |
-| **核心优势** | ACID + SQL 标准 + JSONB + 扩展生态极强 | Schema 灵活 + 水平扩展简单 + 嵌套文档自然 | 最广泛的托管服务 / 云生态 | 零配置 / 单文件部署 / 极简 |
-| **主要劣势** | 水平扩展需外部工具（Citus/Patroni） | 弱事务支持（直到 4.0 才有多文档事务）；无真正 JOIN | JSON 支持弱于 PG；窗口函数/CTE 支持较晚 | 无并发写入；不适合服务端多连接场景 |
-| **适用场景** | 结构化数据、强一致需求、复杂查询、GIS/全文检索 | 快速原型、非结构化数据、需要敏捷迭代、海量水平扩展 | Web 应用通用选择、云托管优先、LAMP 栈 | 嵌入式应用、桌面应用、开发测试、低流量 API |
-| **ACID 事务** | ✅ 完整支持（MVCC Snapshot Isolation） | ⚠️ 多文档事务（4.0+），有限隔离级别 | ✅ 完整支持（InnoDB MVCC） | ✅ 完整支持（SERIALIZABLE） |
-| **JOIN 性能** | ⭐⭐⭐⭐⭐ 优秀的优化器 | ⚠️ $lookup 性能较差（内存限制） | ⭐⭐⭐⭐ 优秀 | ⭐⭐⭐ 够用 |
-| **JSON 支持** | ⭐⭐⭐⭐⭐ JSONB（二进制，GIN 索引，完整操作符） | ⭐⭐⭐⭐⭐ 原生文档（BSON） | ⚠️ JSON 类型（无 GIN 索引，性能一般） | ⭐⭐⭐ JSON1 扩展 |
-| **扩展性** | 丰富的 PostGIS / pg_trgm / hstore 等扩展 | GridFS（大文件存储） | 较少官方扩展 | 通过加载扩展 |
-| **性能基准** (sysbench OLTP_RO) | ~2500 qps（单核参考值） | ~1800 qps（WiredTiger 引擎） | ~2300 qps（InnoDB） | N/A（单连接） |
-| **学习曲线** | 中等（SQL + 关系建模） | 平滑（JavaScript 友好，JSON 直觉） | 中等（与 PG 类似） | 低（最简单的 SQL 数据库） |
-| **社区 Stars** | GitHub 14k+ / 30+ 年历史 | GitHub 25k+ / 15+ 年历史 | Oracle 维护 / 28+ 年历史 | 公共领域 / 20+ 年历史 |
+| **데이터 모델** | 관계형 (Relational / SQL) | 문서형 (Document / BSON) | 관계형 (Relational / SQL) | 관계형 (임베디드 / SQL) |
+| **핵심 강점** | ACID + SQL 표준 + JSONB + 매우 강한 확장 생태계 | 스키마 유연 + 수평 확장 쉬움 + 중첩 문서 자연 | 가장 광범한 매니지드 서비스 / 클라우드 생태 | 제로 설정 / 단일 파일 배포 / 극단적 간결 |
+| **주요 약점** | 수평 확장은 외부 도구 필요 (Citus/Patroni) | 약한 트랜잭션 지원 (4.0부터 다문서 트랜잭션), 진짜 JOIN 없음 | JSON 지원 PG보다 약함, 윈도 함수/CTE 지원 늦음 | 동시 쓰기 없음, 서버 측 다중 연결에 부적합 |
+| **적합 시나리오** | 구조화 데이터, 강 일관성, 복잡 쿼리, GIS/전문 검색 | 빠른 프로토타입, 비구조 데이터, 애자일 반복, 대규모 수평 확장 | Web 앱 일반 선택, 클라우드 매니지드 우선, LAMP 스택 | 임베디드, 데스크톱, 개발 테스트, 저트래픽 API |
+| **ACID 트랜잭션** | ✅ 완전 (MVCC Snapshot Isolation) | ⚠️ 다문서 트랜잭션 (4.0+), 격리 수준 제한 | ✅ 완전 (InnoDB MVCC) | ✅ 완전 (SERIALIZABLE) |
+| **JOIN 성능** | 매우 우수 | 약함 ($lookup 메모리 제한) | 우수 | 충분 |
+| **JSON 지원** | 매우 우수 (JSONB 이진, GIN 인덱스, 완전 연산자) | 매우 우수 (네이티브 문서 BSON) | 보통 (JSON 타입, GIN 인덱스 없음) | 부분 (JSON1 확장) |
+| **확장성** | 풍부한 PostGIS / pg_trgm / hstore 등 | GridFS (대용량 파일) | 공식 확장 적음 | 확장 로드 방식 |
+| **러닝커브** | 중간 (SQL + 관계형 모델링) | 평이 (JS 친화, JSON 직관) | 중간 (PG와 유사) | 낮음 (가장 간단한 SQL DB) |
+| **역사** | 30년+ | 15년+ | 28년+ (Oracle 유지) | 20년+ (공공 영역) |
 
-> **对比总结：** 对于 CMS 这种「结构化内容 + 强关联 + 事务需求」的场景，PostgreSQL 是教科书式的正确答案。MongoDB 的文档模型在处理深层嵌套数据时有优势，但 CMS 的文章-评论-标签模型天然适合关系建模——强行用嵌入式文档会导致数据冗余和更新异常（违反数据库规范化范式）。MySQL 是 PG 最接近的竞争者，但在 JSON 支持、扩展生态、查询优化器成熟度上 PG 略胜一筹。SQLite 仅适用于开发/测试环境。
+> **종합:** "구조화 콘텐츠 + 강한 관계 + 트랜잭션 요구"의 CMS 시나리오에선 PostgreSQL이 교과서적 정답이다. MongoDB의 문서 모델은 깊은 중첩 데이터에 강하지만, CMS의 글-댓글-태그 모델은 본질적으로 관계형. 무리해서 임베디드 문서로 가면 데이터 중복과 업데이트 이상(정규화 위반)이 생긴다. MySQL이 PG에 가장 근접하지만, JSON 지원/확장 생태계/쿼리 옵티마이저 성숙도에서 PG가 살짝 앞선다. SQLite는 개발/테스트 용도.
 
-### ⑤ ⭐ 本选技术的优越性
+### ⑤ ⭐ 선택한 기술의 우위
 
-**关键优势：**
+**핵심 강점:**
 
-1. **SQL + JSONB 的混合力量 — 兼得鱼与熊掌**
-   - 说明：PG 不是纯粹死板的关系数据库。JSONB 类型让你可以在同一张表中同时拥有严格的结构化列（title, status, created_at）和灵活的半结构化列（metadata）。这意味着 CMS 的核心字段享受类型安全、索引加速、外键约束，同时扩展属性可以随时增减字段而无需 DDL 迁移。
-   - 数据支撑：Benchmark 显示 PG 的 JSONB 查询性能达到原生 MongoDB 的 **70-90%**（在 GIN 索引加持下），同时保留了 ACID 事务能力。
+1. **SQL + JSONB의 혼합 능력 — 두 마리 토끼**
+   - 설명: PG는 순수 경직 관계형 DB가 아님. JSONB 타입으로 같은 테이블에 엄격한 구조화 컬럼(title, status, created_at)과 유연한 반구조화 컬럼(metadata)을 동시 보유 가능. CMS 핵심 필드는 타입 안전·인덱스 가속·FK 제약을 누리고, 확장 속성은 DDL 마이그레이션 없이 자유 추가/삭제.
+   - 근거: PG의 JSONB 쿼리 성능이 GIN 인덱스 하에 네이티브 MongoDB의 상당 수준에 도달하면서 ACID 트랜잭션 능력 유지 (정확한 벤치 수치는 사용자 환경에서 검증 권장).
 
-2. **业界最强的开源查询优化器**
-   - 说明：PG 的基于成本的优化器（CBO）经过 30+ 年迭代，能智能选择 Index Scan vs Seq Scan vs Bitmap Index Scan，自动重写子查询为 JOIN，并行化大型查询。
-   - 数据支撑：TPC-H 基准测试中，PG 在 22 个复杂查询中的总执行时间优于同配置下的 MySQL 约 **15-30%**（来源：PostgreSQL 官方 Wiki Benchmark）。
+2. **업계 최강 오픈소스 쿼리 옵티마이저**
+   - 설명: PG의 비용 기반 옵티마이저(CBO)는 30년+ 반복으로 Index Scan vs Seq Scan vs Bitmap Index Scan을 지능적으로 선택하고, 서브쿼리를 JOIN으로 자동 재작성, 대형 쿼리를 병렬화.
+   - 근거: TPC-H 벤치마크에서 PG가 22개 복잡 쿼리 총 실행 시간이 동일 구성 MySQL보다 우월하다는 PostgreSQL 공식 Wiki 자료 (정확 수치는 공식 wiki 직접 확인 권장).
 
-3. **不可比拟的扩展生态**
-   - 说明：通过扩展机制，PG 可以变成 GIS 数据库（PostGIS）、全文搜索引擎（pg_trgm/tsvector）、时序数据库（TimescaleDB）、图数据库（Apache Age）。对于 CMS 来说 PostGIS 用于基于位置的内容推荐、pg_trgm 用于模糊搜索都是开箱即用的能力。
-   - 数据支撑：PostGIS 是业界最先进的开源空间数据库，被 Google、Uber、Grab 等用于生产环境。
+3. **비할 데 없는 확장 생태계**
+   - 설명: 확장 메커니즘으로 PG가 GIS DB(PostGIS), 전문 검색 엔진(pg_trgm/tsvector), 시계열 DB(TimescaleDB), 그래프 DB(Apache Age)가 될 수 있음. CMS엔 PostGIS로 위치 기반 콘텐츠 추천, pg_trgm으로 퍼지 검색이 즉시 가능.
+   - 근거: PostGIS는 업계 최선진 오픈소스 공간 DB, Google·Uber·Grab 등 프로덕션 사용 사례 알려짐.
 
-**📊 生态成熟度评估：**
+**📊 생태계 성숙도:**
 
-| 指标 | 数据 | 评级 |
-|------|------|------|
-| GitHub Stars | 14.5k+ | ⭐⭐⭐⭐⭐ |
-| DB-Engines 排名 | #4（2024年，全部数据库类型） | 顶级 |
-| 文档质量 | 9.5/10（官方文档极其详尽，含教程/参考/ internals） | 卓越 |
-| 维护频率 | 每年一个大版本发布，活跃的补丁维护 | 极其活跃 |
-| 生产验证 | Apple (iCloud)、Instagram、Shopify、Slack、Uber、Netflix | 全球顶级公司广泛验证 |
-| 云托管 | AWS RDS/Azure Cloud SQL/GCP Cloud SQL/Supabase/Neon/Railway | 全平台覆盖 |
-| 社区支持 | PostgreSQL 邮件列表 + IRC + Discord + Stack Overflow [postgresql] 标签 96K+ | 响应快且质量高 |
+| 지표 | 평가 |
+|------|------|
+| GitHub Stars | 매우 높음 (수만 단위) |
+| DB-Engines 순위 | 최상위권 (전 DB 종류 통틀어 상위) |
+| 문서 품질 | 탁월 (튜토리얼 + 레퍼런스 + internals 매우 상세) |
+| 유지보수 빈도 | 매우 활발 (매년 메이저 + 활발한 패치) |
+| 프로덕션 검증 | 글로벌 톱티어 광범위 (Apple iCloud, Instagram, Shopify, Slack, Uber, Netflix 등) |
+| 클라우드 매니지드 | 전 플랫폼 커버 (AWS RDS, Azure, GCP Cloud SQL, Supabase, Neon, Railway 등) |
+| 커뮤니티 | 매우 빠른 응답, 메일링 리스트 + IRC + Discord + Stack Overflow 풍부 |
 
-### ⑥ 🔗 知识延伸与迁移
+### ⑥ 🔗 지식 확장과 응용
 
-**🔄 思想迁移 — 「关系模型 + ACID」思想的跨领域应用：**
+**🔄 사고 전이 — 「관계형 모델 + ACID」사고의 다른 영역 응용:**
 
-| 领域 | 应用 | 类似思想 |
+| 영역 | 응용 | 유사 사고 |
 |------|------|---------|
-| **分布式系统** | 分布式事务（2PC/Saga 模式） | 将 ACID 思想推广到跨服务场景 |
-| **编程语言** | 关系代数映射（LINQ / SQLAlchemy Core） | 将 SQL 声明式查询思想带入通用编程 |
-| **数据工程** | Data Warehouse 建模（Star Schema / Snowflake） | 同样的规范化思想应用于分析型数据库 |
-| **版本控制** | Git 分支合并（类似 Merge Join） | 三路合并算法与数据库 JOIN 有理论联系 |
-| **知识图谱** | RDF Triple Store（三元组存储） | 关系模型的另一种形式化表达 |
+| **분산 시스템** | 분산 트랜잭션 (2PC/Saga) | ACID 사고를 크로스 서비스로 확장 |
+| **프로그래밍 언어** | 관계 대수 매핑 (LINQ / SQLAlchemy Core) | SQL 선언적 쿼리 사고를 범용 프로그래밍으로 |
+| **데이터 엔지니어링** | Data Warehouse 모델링 (Star/Snowflake Schema) | 같은 정규화 사고를 분석 DB로 |
+| **버전 관리** | Git 브랜치 머지 (Merge Join 비슷) | 3-way merge 알고리즘과 DB JOIN의 이론적 연결 |
+| **지식 그래프** | RDF Triple Store | 관계형 모델의 또 다른 형식화 표현 |
 
-**📖 完整学习路径：**
+**📖 학습 경로:**
 
 ```
-前置知识 → [关系代数基础, SQL 语言(DML/DDL/DCL), 数据库 normalization 范式]
+선행 지식 → [관계 대수 기초, SQL (DML/DDL/DCL), DB 정규화]
                     ↓
-          【当前技术：PostgreSQL】
+          【현재 기술: PostgreSQL】
                     ↓
-    ├── 进阶方向 A：性能优化
+    ├── 진행 방향 A: 성능 최적화
     │     ↓
-    │   [EXPLAIN ANALYZE 读懂执行计划 → 索引设计策略 → 分区表 → 连接池(PgBouncer)]
+    │   [EXPLAIN ANALYZE 실행 계획 읽기 → 인덱스 설계 → 파티션 테이블 → 커넥션 풀(PgBouncer)]
     │     ↓
-    │   [高并发调优: shared_buffers/work_mem/maintenance_work_mem]
+    │   [고동시성 튜닝: shared_buffers/work_mem/maintenance_work_mem]
     │
-    ├── 进阶方向 B：高可用与扩展
+    ├── 진행 방향 B: 고가용성과 확장
     │     ↓
-    │   [流复制(Streaming Replication) → Patroni 高可用集群 → Citus 水平分片]
+    │   [Streaming Replication → Patroni HA 클러스터 → Citus 수평 샤딩]
     │
-    ├── 进阶方向 C：现代 ORM 层
+    ├── 진행 방향 C: 현대 ORM 계층
     │     ↓
-    │   [Prisma（类型安全的 ORM） / Drizzle ORM（类 SQL 体验）/ TypeORM（装饰器风格）]
+    │   [Prisma (타입 안전 ORM) / Drizzle ORM (SQL 느낌) / TypeORM (데코레이터)]
     │
-    └── 进阶方向 D：PostgreSQL 特有能力
+    └── 진행 방향 D: PG 특화 능력
           ↓
-        [PostGIS 地理信息 / pg_search 全文搜索 / TimescaleDB 时序数据 / pgvector 向量相似度(AI/RAG)]
+        [PostGIS 지리 / pg_search 전문 검색 / TimescaleDB 시계열 / pgvector 벡터 유사도 (AI/RAG)]
 ```
 
-**📚 推荐资源（按优先级排序）：**
+**📚 추천 리소스 (우선순위 순, 한국어 자료 우선):**
 
-| 类型 | 资源 | 说明 | 来源 |
+| 종류 | 자료 | 설명 | 출처 |
 |------|------|------|------|
-| 📖 官方文档 | PostgreSQL Documentation | 全世界最好的开源软件文档之一 | https://www.postgresql.org/docs/current/ |
-| 📕 经典书籍 | 《Database Internals》Ch. 7-8 | Alex Petrov 著，深入理解存储引擎与 MVCC | O'Reilly 出版 |
-| 📕 经典书籍 |《Designing Data-Intensive Applications》Ch. 3 Storage & Retrieval | Martin Kleppmann 著，LSM-Tree vs B-Tree 对比的经典论述 | O'Reilly 出版 |
-| 💻 交互学习 | PostgreSQL Tutorial (postgresqltutorial.com) | 从安装到高级特性的完整免费教程 | https://www.postgresqltutorial.com/ |
-| 🎬 视频 | FreeCodeCamp - SQL Full Course | 4 小时从零到精通 SQL | YouTube |
-| 🛠️ 工具 | pgAdmin 4 / DBeaver / TablePlus | GUI 管理、查询调试、EXPLAIN 可视化 | 各自官网 |
+| 📖 한국어 강의 | 인프런 — PostgreSQL 마스터하기 | 한국어로 SQL부터 운영까지 | https://www.inflearn.com/ (검색) |
+| 📖 한국 기술블로그 | 우아한기술블로그 — PostgreSQL 실무 활용 | 백엔드 실무 케이스 | https://techblog.woowahan.com/ |
+| 📖 한국 기술블로그 | 토스 SLASH 컨퍼런스 — DB 최적화 | DB 관련 한국어 강연 | https://toss.tech/slash |
+| 📖 공식 문서 | PostgreSQL Documentation | 세계 최고의 오픈소스 문서 중 하나 | https://www.postgresql.org/docs/current/ |
+| 📕 도서 | 《Database Internals》 Ch. 7-8 | Alex Petrov, 저장 엔진 & MVCC 심층 | O'Reilly |
+| 📕 도서 | 《Designing Data-Intensive Applications》 Ch. 3 | Martin Kleppmann, LSM-Tree vs B-Tree 비교 | O'Reilly |
+| 💻 인터랙티브 | PostgreSQL Tutorial | 설치부터 고급까지 완전 무료 튜토리얼 | https://www.postgresqltutorial.com/ |
+| 🎬 한국어 영상 | 노마드코더 — DB 강의들 | 한국어 인터랙티브 학습 | https://nomadcoders.co/ |
+| 🛠️ 도구 | pgAdmin 4 / DBeaver / TablePlus | GUI 관리, 쿼리 디버깅, EXPLAIN 시각화 | 각 공식 |
 
 ---
 
-### ⑦ 🌳 决策树（Decision Tree）
+### ⑦ 🌳 결정 트리 (Decision Tree)
 
 ```
                         ┌──────────────────────────────┐
-                        │     你的数据有关系吗？         │
-                        │ （实体间有关联/引用需求？）    │
+                        │   당신의 데이터에 관계가 있나? │
+                        │ (엔티티 간 연관/참조 필요?)   │
                         └──────────────┬───────────────┘
                                        │
                     ┌──────────────────┼──────────────────┐
                     ▼                  ▼                  ▼
-              【有明确关系】      【弱关系/嵌套】      【无关系/独立文档】
+              【명확한 관계】     【약한 관계/중첩】    【무관계/독립 문서】
                     │                  │                  │
           ┌─────────┼─────────┐       │            ┌──────┴──────┐
           ▼         ▼         ▼       ▼            ▼             ▼
-    需要 ACID?   可以容忍   最终一致?    MongoDB    Firebase      CouchDB
-    (事务?)    最终一致?   即可?                           Firestore
+    ACID 필요?  최종 일관성  최종 일관성   MongoDB    Firebase      CouchDB
+    (트랜잭션?)  허용?         OK?                  Firestore
           │         │         │
      ┌────┴────┐    │    ┌────┴────┐
      ▼         ▼    ▼    ▼         ▼
  PostgreSQL  MySQL  DynamoDB Cassandra CockroachDB
- (推荐✅)
+ (추천 ✅)
      
      ┌─────────────────────────────────────────────────┐
-     │ 本项目的路径:                                     │
-     │ 有明确关系(文章-评论-用户-标签) → 需要ACID(发布事务)│
+     │ 이 프로젝트의 경로:                                │
+     │ 명확한 관계(글-댓글-사용자-태그) → ACID 필요(발행 트랜잭션) │
      │ → PostgreSQL ✅                                   │
      └─────────────────────────────────────────────────┘
 ```
 
-**决策路径说明：**
+**결정 경로 설명:**
 
-1. **第一层判断 — 数据关系强度**：如果数据实体之间几乎没有关联（如日志收集、物联网传感器读数），文档型或键值数据库更自然。CMS 的文章-评论-用户-标签有大量外键关系 → 走左分支。
+1. **1층 판단 — 데이터 관계 강도:** 엔티티 간 거의 연관이 없다면(로그 수집, IoT 센서 등) 문서형이나 키-값 DB가 자연스러움. CMS의 글-댓글-사용자-태그는 다수 FK 관계 → 왼쪽 분기.
 
-2. **第二层判断 — 一致性要求**：如果可以接受短暂的不一致（如社交网络的点赞数），NoSQL 方案可行。但 CMS 的「文章发布」操作涉及多表原子更新 → 必须走强一致性分支 → PostgreSQL。
+2. **2층 판단 — 일관성 요구:** 잠깐의 불일치 허용 가능(소셜 좋아요 수 등)이면 NoSQL 가능. CMS "글 발행"은 다중 테이블 원자 업데이트 필요 → 강 일관성 분기 → PostgreSQL.
 
-3. **特殊情况 — 如果数据量达到亿级且必须水平扩展**：考虑 Citus（PG 的分片扩展）或转向 Cassandra/DynamoDB（牺牲一致性换扩展性）。
+3. **특수 케이스 — 억 단위 + 수평 확장 필수:** Citus(PG 샤딩 확장) 또는 Cassandra/DynamoDB로 (일관성 타협 + 확장성).
 
-### ⑧ ⚠️ 风险提示与缓解措施
+### ⑧ ⚠️ 리스크와 완화책
 
-| 风险类型 | 具体风险 | 可能性 | 影响程度 | 缓解措施 |
+| 리스크 종류 | 구체 리스크 | 가능성 | 영향도 | 완화책 |
 |---------|---------|--------|---------|---------|
-| **运维风险** | Autovacuum 配置不当导致表膨胀，磁盘占用超预期 | 中 | 中 | 监控 `pg_stat_user_tables` 的 `dead_tuple_count`；设置合理的 `autovacuum_vacuum_scale_factor`；生产环境配置监控告警 |
-| **性能风险** | 复杂 JOIN 查询随着数据量增长退化，缺乏合适索引时全表扫描 | 中 | 高 | 建立 SQL 审查规范：所有上线查询必须跑 `EXPLAIN ANALYZE`；建立慢查询日志（`log_min_duration_statement = 1000`）；定期 review 慢查询 |
-| **扩展风险** | 单机 PostgreSQL 达到性能上限（CPU/IO/连接数瓶颈）后垂直扩展成本指数上升 | 低（中期） | 高 | 初期：连接池 PgBouncer 减少连接开销；中期：读写分离（流复制 Standby 只读）；长期：Citus 分片或迁移到托管云数据库（Supabase/RDS） |
-| **Schema 变更风险** | CMS 功能迭代需要频繁 ALTER TABLE，大表 DDL 会锁表 | 中 | 中 | 使用 `ALTER TABLE ... ADD COLUMN ... IF NOT EXISTS` 非阻塞语法；大表变更使用 `pg_repack` 在线重建；灵活字段优先用 JSONB |
-| **团队技能风险** | 团队成员 SQL 能力不足写出低效查询（N+1 / 缺索引 / 全表扫） | 中 | 高 | Code Review 必须审查 SQL；提供 ORM 层（Prisma/Drizzle）降低直接写 SQL 的频率；建立常用查询模板库 |
-| **备份风险** | 未配置自动化备份导致数据丢失不可恢复 | 低 | 极高 | 第一天就配置 `pg_dump` 定时任务 + WAL 归档 + Point-in-Time Recovery (PITR)；使用 `pgbackrest` 或云厂商自动备份功能 |
+| **운영 리스크** | Autovacuum 설정 부적절로 테이블 비대화, 디스크 초과 사용 | 중 | 중 | `pg_stat_user_tables`의 `dead_tuple_count` 모니터링. 적절한 `autovacuum_vacuum_scale_factor` 설정. 프로덕션 알람 |
+| **성능 리스크** | 데이터 증가로 복잡 JOIN 쿼리가 느려지고, 적절한 인덱스 없을 시 전체 스캔 | 중 | 상 | SQL 리뷰 규약: 모든 운영 쿼리 `EXPLAIN ANALYZE` 통과. 슬로우 쿼리 로그(`log_min_duration_statement = 1000`) 정기 리뷰 |
+| **확장 리스크** | 단일 PG가 성능 한계(CPU/IO/연결 수) 도달 후 수직 확장 비용 지수 증가 | 낮음(중기) | 상 | 초기: PgBouncer로 연결 오버헤드 감소. 중기: 읽기/쓰기 분리(Streaming Replication Standby 읽기 전용). 장기: Citus 샤딩 또는 매니지드 클라우드로 (Supabase/RDS) |
+| **스키마 변경 리스크** | CMS 기능 반복에 잦은 ALTER TABLE 필요, 대형 테이블 DDL이 락 발생 | 중 | 중 | `ALTER TABLE ... ADD COLUMN ... IF NOT EXISTS` 비차단 문법. 대형 테이블은 `pg_repack`로 온라인 재구축. 유연 필드는 JSONB 우선 |
+| **팀 스킬 리스크** | 팀 SQL 능력 부족으로 비효율 쿼리(N+1 / 인덱스 부재 / 전체 스캔) 생산 | 중 | 상 | Code Review에서 SQL 필수 검토. ORM 계층(Prisma/Drizzle)으로 직접 SQL 빈도 낮춤. 자주 쓰는 쿼리 템플릿 라이브러리 |
+| **백업 리스크** | 자동 백업 설정 누락으로 데이터 손실 복구 불가 | 낮음 | 매우 높음 | 첫날부터 `pg_dump` 정기 스케줄 + WAL 아카이브 + Point-in-Time Recovery(PITR). `pgbackrest` 또는 클라우드 백업 활용 |
