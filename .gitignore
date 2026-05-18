@@ -1,0 +1,6 @@
+.git.bak/
+.DS_Store
+*.swp
+.idea/
+.vscode/
+node_modules/
